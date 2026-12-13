@@ -68,7 +68,7 @@ export async function listInbox({ orcaBin, environment, limit = 200 } = {}) {
   return out?.result?.messages ?? [];
 }
 
-async function readJson(path, fallback) {
+export async function readJson(path, fallback) {
   try {
     return JSON.parse(await readFile(path, 'utf8'));
   } catch (e) {
@@ -77,7 +77,7 @@ async function readJson(path, fallback) {
   }
 }
 
-async function writeJson(path, data) {
+export async function writeJson(path, data) {
   await mkdir(join(path, '..'), { recursive: true });
   const tmp = `${path}.${process.pid}.tmp`;
   await writeFile(tmp, JSON.stringify(data), { mode: 0o600 });

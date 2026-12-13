@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- `maus-orca send --to <address> <text>`: the owner can start a conversation with any run, dispatch, Orca bot, terminal or group. The desk sends it; failed sends stay in `outbox/failed`.
+- `maus-orca replies`: prints new replies to what the owner sent, once each.
+- `doctor` also reports messages that could not be sent.
+
 ## 0.4.0 — 2026-12-13
 - `maus-orca doctor`: checks Node, the Orca CLI and the shape of its output, whether the desk is alive, and answers that failed. Exit 1 when something is wrong, so a daily job can warn you before a question is lost.
 - The desk writes a heartbeat every tick.

@@ -64,6 +64,9 @@ export async function runDoctor({ orcaBin, environment, dir = stateDir(), now = 
   let failed = [];
   try { failed = (await readdir(join(dir, 'answers', 'failed'))).filter((f) => f.endsWith('.json')); } catch {}
   add('answers', failed.length ? `${failed.length} answer(s) could not be delivered; see ${join(dir, 'answers', 'failed')}` : null);
+  let outFailed = [];
+  try { outFailed = (await readdir(join(dir, 'outbox', 'failed'))).filter((f) => f.endsWith('.json')); } catch {}
+  add('messages', outFailed.length ? `${outFailed.length} message(s) could not be sent; see ${join(dir, 'outbox', 'failed')}` : null);
 
   return results;
 }

@@ -21,6 +21,7 @@ para o agente que perguntou. Funciona pelo celular, pelo chat da equipe, por um 
 
 - 🛎️ **A pergunta chega até você.** Os agentes perguntam pelo próprio Orca e você vê onde estiver.
 - ↩️ **A resposta volta.** `maus-orca answer <id> "pode subir"` e o agente que esperava acorda com ela.
+- 💬 **Você também puxa a conversa.** `maus-orca send --to run:<id> "segura o deploy"` chega em qualquer run, worker, bot do Orca ou grupo, e `maus-orca replies` traz as respostas de volta.
 - 👀 **Agente travado não passa batido.** Concluído, travado, esperando ou fechado: uma linha JSON por mudança, silêncio no resto.
 - 🖥️ **Local ou VPS.** Agentes em servidores SSH aparecem no seu Orca local. Um só vigia cobre todos.
 - 🪶 **Zero dependências.** Um script Node pequeno em cima da CLI `orca`. Barato para rodar todo minuto.
@@ -34,6 +35,10 @@ flowchart LR
   C -- "maus-orca answer" --> Q[[fila de respostas]]
   Q --> D[🛎️ Terminal mesa<br/>maus-orca desk]
   D -- "orchestration reply" --> A
+  C -- "maus-orca send" --> Q
+  D -- "orchestration send" --> A
+  A -- "reply in thread" --> I
+  I -- "maus-orca replies" --> C
 ```
 
 O Orca só aceita resposta enviada de dentro de um terminal dele. Por isso existe a **mesa**: um laço
@@ -95,9 +100,11 @@ maus-orca watch --exec 'say "um agente precisa de você"' --types blocked,waitin
 |---|---|
 | `maus-orca questions [--all] [--subject <regex>] [--kinds …]` | mostra perguntas ainda sem resposta, cada uma uma vez (`--all` repete) |
 | `maus-orca answer <msg_id> <texto…>` | enfileira a sua resposta (`--body-file <arquivo\|->` para texto longo) |
-| `maus-orca doctor` | confere o Orca, a Mesa e respostas que falharam; sai com 1 se algo estiver errado (rode todo dia) |
+| `maus-orca send --to <endereço> <texto…>` | põe na fila uma mensagem que você começa: `run:<id>`, `dispatch:<id>`, `bot:<nome>`, `term_<handle>` ou `@grupo`. Opções: `--subject`, `--type status\|handoff\|question\|escalation\|decision_gate` (padrão `status`, `handoff` para bots), `--priority normal\|high\|urgent`, `--thread <msg_id>` para continuar uma conversa, `--body-file` |
+| `maus-orca replies [--all]` | mostra as respostas novas ao que você mandou, uma vez cada |
+| `maus-orca doctor` | confere o Orca, a Mesa, respostas e mensagens que falharam; sai com 1 se algo estiver errado (rode todo dia) |
 | `maus-orca init [pasta]` | põe (ou atualiza) no `AGENTS.md`/`CLAUDE.md` do projeto o bloco que ensina os agentes a perguntar com `[owner]` |
-| `maus-orca desk` | roda **dentro** de um terminal do Orca e entrega as respostas da fila. Com `--exec`/`--webhook` também empurra perguntas novas e mudanças dos agentes |
+| `maus-orca desk` | roda **dentro** de um terminal do Orca e entrega as respostas e mensagens da fila. Com `--exec`/`--webhook` também empurra perguntas novas e mudanças dos agentes |
 | `maus-orca once` | confere o estado dos agentes uma vez, uma linha JSON por mudança |
 | `maus-orca watch` | o mesmo a cada `--interval` segundos, com entrega por `--exec`/`--webhook` |
 

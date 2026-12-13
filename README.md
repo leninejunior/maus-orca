@@ -21,6 +21,7 @@ back to the agent that asked. Use your phone, your team chat, a bot, or a webhoo
 
 - 🛎️ **Questions reach you.** Agents ask through Orca's own messaging; you see them wherever you are.
 - ↩️ **Answers go back.** `maus-orca answer <id> "ship it"` and the waiting agent wakes up with it.
+- 💬 **You can start the talk too.** `maus-orca send --to run:<id> "pause the deploy"` reaches any run, worker, Orca bot or group, and `maus-orca replies` brings their answers back.
 - 👀 **Stuck agents get noticed.** Done, blocked, waiting or gone: one JSON line per change, silence otherwise.
 - 🖥️ **Local or VPS.** Agents on SSH hosts show up in your local Orca. One watcher covers them all.
 - 🪶 **Zero dependencies.** One small Node script on top of the `orca` CLI. Cheap enough to run every minute.
@@ -34,6 +35,10 @@ flowchart LR
   C -- "maus-orca answer" --> Q[[answer queue]]
   Q --> D[🛎️ Desk terminal<br/>maus-orca desk]
   D -- "orchestration reply" --> A
+  C -- "maus-orca send" --> Q
+  D -- "orchestration send" --> A
+  A -- "reply in thread" --> I
+  I -- "maus-orca replies" --> C
 ```
 
 Orca only accepts a reply sent from inside one of its terminals. That is why there is a **desk**: a small
@@ -95,9 +100,11 @@ maus-orca watch --exec 'say "an agent needs you"' --types blocked,waiting
 |---|---|
 | `maus-orca questions [--all] [--subject <regex>] [--kinds …]` | prints questions nobody answered yet, each one once (`--all` repeats them) |
 | `maus-orca answer <msg_id> <text…>` | queues your answer (`--body-file <path\|->` for long text) |
-| `maus-orca doctor` | checks Orca, the desk and failed answers; exit 1 when something is wrong (run it daily) |
+| `maus-orca send --to <address> <text…>` | queues a message you start: `run:<id>`, `dispatch:<id>`, `bot:<name>`, `term_<handle>` or `@group`. Options: `--subject`, `--type status\|handoff\|question\|escalation\|decision_gate` (default `status`, `handoff` for bots), `--priority normal\|high\|urgent`, `--thread <msg_id>` to continue a conversation, `--body-file` |
+| `maus-orca replies [--all]` | prints new replies to messages you sent, each one once |
+| `maus-orca doctor` | checks Orca, the desk, failed answers and failed messages; exit 1 when something is wrong (run it daily) |
 | `maus-orca init [dir]` | adds (or updates) the block in the project's `AGENTS.md`/`CLAUDE.md` that tells agents to ask you with `[owner]` |
-| `maus-orca desk` | runs **inside** an Orca terminal; delivers queued answers. With `--exec`/`--webhook` it also pushes new questions and agent changes |
+| `maus-orca desk` | runs **inside** an Orca terminal; delivers queued answers and messages. With `--exec`/`--webhook` it also pushes new questions and agent changes |
 | `maus-orca once` | checks agent states once and prints one JSON line per change |
 | `maus-orca watch` | the same, every `--interval` seconds, with `--exec`/`--webhook` delivery |
 

@@ -39,5 +39,8 @@ Follow these steps in order and report each one. Do not skip the checks.
 7. **Connect the owner's chat** (optional). Any bot or script that can run a command every few minutes
    can poll `maus-orca questions --subject '^\[owner\]'`, show each question to the owner, and send
    the owner's literal answer back with `maus-orca answer <id> "<text>"`.
+   For the other direction, when the owner wants to tell an agent something, the bot runs
+   `maus-orca send --to run:<id> "<text>"` (or `bot:<name>`, `dispatch:<id>`, `@group`), and polls
+   `maus-orca replies` to show what comes back. Use `--thread <msg_id>` to keep one conversation going.
 
 Never put secrets, passwords or customer data in questions or answers.
