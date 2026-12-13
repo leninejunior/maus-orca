@@ -34,7 +34,9 @@ Follow these steps in order and report each one. Do not skip the checks.
    ```
    Within about 10 seconds the answer file moves to `~/.local/state/maus-orca/answers/sent/`.
    If it lands in `answers/failed/`, read the error inside it and report it.
-6. **Connect the owner's chat** (optional). Any bot or script that can run a command every few minutes
+6. **Check health.** Run `maus-orca doctor`; every line must say `"ok":true`. Suggest the person runs it
+   once a day (cron or their chat bot) so a broken setup is noticed before a question is lost.
+7. **Connect the owner's chat** (optional). Any bot or script that can run a command every few minutes
    can poll `maus-orca questions --subject '^\[owner\]'`, show each question to the owner, and send
    the owner's literal answer back with `maus-orca answer <id> "<text>"`.
 

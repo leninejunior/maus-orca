@@ -95,6 +95,7 @@ maus-orca watch --exec 'say "an agent needs you"' --types blocked,waiting
 |---|---|
 | `maus-orca questions [--all] [--subject <regex>] [--kinds …]` | prints questions nobody answered yet, each one once (`--all` repeats them) |
 | `maus-orca answer <msg_id> <text…>` | queues your answer (`--body-file <path\|->` for long text) |
+| `maus-orca doctor` | checks Orca, the desk and failed answers; exit 1 when something is wrong (run it daily) |
 | `maus-orca init [dir]` | adds (or updates) the block in the project's `AGENTS.md`/`CLAUDE.md` that tells agents to ask you with `[owner]` |
 | `maus-orca desk` | runs **inside** an Orca terminal; delivers queued answers. With `--exec`/`--webhook` it also pushes new questions and agent changes |
 | `maus-orca once` | checks agent states once and prints one JSON line per change |
@@ -113,6 +114,15 @@ Common options: `--types`, `--ignore <regex>`, `--environment <paired server>`, 
 | `started` / `working` | new or resumed work (off by default) |
 
 The first check only records a baseline. State lives in `~/.local/state/maus-orca/`, written atomically with mode 600.
+
+## Updating
+
+```sh
+npm install -g github:leninejunior/maus-orca   # then restart the desk terminal
+maus-orca doctor             # everything should say "ok":true
+```
+
+What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Remote machines
 

@@ -95,6 +95,7 @@ maus-orca watch --exec 'say "um agente precisa de você"' --types blocked,waitin
 |---|---|
 | `maus-orca questions [--all] [--subject <regex>] [--kinds …]` | mostra perguntas ainda sem resposta, cada uma uma vez (`--all` repete) |
 | `maus-orca answer <msg_id> <texto…>` | enfileira a sua resposta (`--body-file <arquivo\|->` para texto longo) |
+| `maus-orca doctor` | confere o Orca, a Mesa e respostas que falharam; sai com 1 se algo estiver errado (rode todo dia) |
 | `maus-orca init [pasta]` | põe (ou atualiza) no `AGENTS.md`/`CLAUDE.md` do projeto o bloco que ensina os agentes a perguntar com `[owner]` |
 | `maus-orca desk` | roda **dentro** de um terminal do Orca e entrega as respostas da fila. Com `--exec`/`--webhook` também empurra perguntas novas e mudanças dos agentes |
 | `maus-orca once` | confere o estado dos agentes uma vez, uma linha JSON por mudança |
@@ -113,6 +114,15 @@ Opções comuns: `--types`, `--ignore <regex>`, `--environment <servidor pareado
 | `started` / `working` | trabalho novo ou retomado (desligado por padrão) |
 
 A primeira checagem só grava a base. O estado fica em `~/.local/state/maus-orca/`, gravado de forma atômica com permissão 600.
+
+## Atualizar
+
+```sh
+npm install -g github:leninejunior/maus-orca   # depois reinicie o terminal da Mesa
+maus-orca doctor             # tudo deve dizer "ok":true
+```
+
+O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md).
 
 ## Máquinas remotas
 

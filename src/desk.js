@@ -45,7 +45,7 @@ export function pendingQuestions(messages, seen = [], kinds = QUESTION_TYPES, su
     .sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
 
-function orca(args, { orcaBin = process.env.ORCA_BIN || 'orca', input, timeoutMs = 30000 } = {}) {
+export function orca(args, { orcaBin = process.env.ORCA_BIN || 'orca', input, timeoutMs = 30000 } = {}) {
   return new Promise((resolve, reject) => {
     const p = execFile(orcaBin, args, { timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => {
       if (err) return reject(new Error(`${orcaBin} ${args.slice(0, 3).join(' ')} failed: ${(stderr || err.message).trim()}`));

@@ -6,6 +6,7 @@ import { DEFAULT_NOTIFY } from '../src/core.js';
 import { newQuestions, queueAnswer, deliverAnswers, stateDir } from '../src/desk.js';
 import { join } from 'node:path';
 import { initProject } from '../src/init.js';
+import { runDoctor, writeHeartbeat } from '../src/doctor.js';
 
 const HELP = `maus-orca — tell something when Orca agents finish, get stuck or need a person
 
@@ -18,6 +19,7 @@ Usage:
   maus-orca answer <msg_id> <text...>  queue your answer (or --body-file <path|->)
   maus-orca desk [options]             run INSIDE an Orca terminal: delivers queued answers,
                                         reports new questions and agent changes (--exec/--webhook)
+  maus-orca doctor                     check Orca, the desk and failed answers; exit 1 if something is wrong
   maus-orca init [--file AGENTS.md]   in a project folder: add (or update) the block that tells its
                                         agents to ask you with [owner]; idempotent
 
@@ -63,7 +65,7 @@ try {
 
 const { values: v, positionals } = opts;
 const mode = positionals[0];
-if (v.help || !['once', 'watch', 'questions', 'answer', 'desk', 'init'].includes(mode)) {
+if (v.help || !['once', 'watch', 'questions', 'answer', 'desk', 'init', 'doctor'].includes(mode)) {
   console[v.help ? 'log' : 'error'](HELP);
   process.exit(v.help ? 0 : 2);
 }
@@ -125,6 +127,10 @@ try {
       process.exit(2);
     }
     console.log(JSON.stringify({ type: 'queued', id, file: await queueAnswer(id, body) }));
+  } else if (mode === 'doctor') {
+    const res = await runDoctor({ environment: v.environment });
+    for (const r of res) console.log(JSON.stringify(r));
+    process.exit(res.every((r) => r.ok) ? 0 : 1);
   } else if (mode === 'init') {
     for (const r of await initProject({ dir: positionals[1] || process.cwd(), files: v.file })) console.log(JSON.stringify(r));
   } else if (mode === 'desk') {
@@ -136,7 +142,7 @@ try {
     let last = 0;
     console.error(`maus-orca desk on ${process.env.ORCA_TERMINAL_HANDLE}: answers every ${tick / 1000}s, checks every ${ms / 1000}s`);
     for (;;) {
-      try { for (const r of await deliverAnswers()) await deliver(r); } catch (e) { stamp(e); }
+      try { for (const r of await deliverAnswers()) await deliver(r); await writeHeartbeat({ handle: process.env.ORCA_TERMINAL_HANDLE }); } catch (e) { stamp(e); }
       if (Date.now() - last >= ms) {
         last = Date.now();
         if (v.exec || v.webhook) {
