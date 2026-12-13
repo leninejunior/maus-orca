@@ -1,7 +1,7 @@
 {
   "name": "orca-watch",
-  "version": "0.1.0",
-  "description": "Get told when Orca coding agents finish, get stuck or need a person",
+  "version": "0.2.0",
+  "description": "Your Orca agents ask, you answer from anywhere: questions, answers and agent status for Orca, over any chat or webhook.",
   "type": "module",
   "bin": { "orca-watch": "bin/orca-watch.js" },
   "files": ["bin", "src"],

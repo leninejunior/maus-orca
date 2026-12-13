@@ -3,12 +3,20 @@ import { parseArgs } from 'node:util';
 import { spawn } from 'node:child_process';
 import { checkOnce } from '../src/run.js';
 import { DEFAULT_NOTIFY } from '../src/core.js';
+import { newQuestions, queueAnswer, deliverAnswers, stateDir } from '../src/desk.js';
+import { join } from 'node:path';
 
 const HELP = `orca-watch — tell something when Orca agents finish, get stuck or need a person
 
 Usage:
   orca-watch once  [options]   check once; print one JSON line per change, nothing if none
   orca-watch watch [options]   check every --interval seconds, forever
+
+  orca-watch questions [--all] [--subject <regex>] [--kinds question,decision_gate,escalation]
+                                        print questions nobody answered yet (new ones only)
+  orca-watch answer <msg_id> <text...>  queue your answer (or --body-file <path|->)
+  orca-watch desk [options]             run INSIDE an Orca terminal: delivers queued answers,
+                                        reports new questions and agent changes (--exec/--webhook)
 
 Options:
   --types <list>        event types to report (default: ${DEFAULT_NOTIFY.join(',')})
@@ -37,6 +45,10 @@ try {
       interval: { type: 'string', default: '30' },
       exec: { type: 'string' },
       webhook: { type: 'string' },
+      all: { type: 'boolean' },
+      kinds: { type: 'string' },
+      subject: { type: 'string' },
+      'body-file': { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -47,7 +59,7 @@ try {
 
 const { values: v, positionals } = opts;
 const mode = positionals[0];
-if (v.help || !['once', 'watch'].includes(mode)) {
+if (v.help || !['once', 'watch', 'questions', 'answer', 'desk'].includes(mode)) {
   console[v.help ? 'log' : 'error'](HELP);
   process.exit(v.help ? 0 : 2);
 }
@@ -80,23 +92,66 @@ async function deliver(ev) {
   }
 }
 
-if (mode === 'once') {
-  try {
+async function readBody() {
+  if (v['body-file'] === '-') {
+    let s = '';
+    for await (const c of process.stdin) s += c;
+    return s;
+  }
+  if (v['body-file']) return (await import('node:fs/promises')).readFile(v['body-file'], 'utf8');
+  return positionals.slice(2).join(' ');
+}
+
+const kinds = v.kinds ? v.kinds.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const ms = Math.max(5, Number(v.interval) || 30) * 1000;
+const stamp = (e) => console.error(`${new Date().toISOString()} ${e.message}`);
+
+try {
+  if (mode === 'once') {
     const { events } = await checkOnce(checkArgs);
     for (const ev of events) console.log(JSON.stringify(ev));
-  } catch (e) {
-    console.error(e.message);
-    process.exit(1);
-  }
-} else {
-  const ms = Math.max(5, Number(v.interval) || 30) * 1000;
-  for (;;) {
-    try {
-      const { events } = await checkOnce(checkArgs);
-      for (const ev of events) await deliver(ev);
-    } catch (e) {
-      console.error(`${new Date().toISOString()} ${e.message}`);
+  } else if (mode === 'questions') {
+    for (const q of await newQuestions({ environment: v.environment, all: v.all, kinds, subject: v.subject, statePath: v.state })) console.log(JSON.stringify(q));
+  } else if (mode === 'answer') {
+    const id = positionals[1];
+    const body = await readBody();
+    if (!id || !body.trim()) {
+      console.error('usage: orca-watch answer <msg_id> <text...>');
+      process.exit(2);
     }
-    await new Promise((r) => setTimeout(r, ms));
+    console.log(JSON.stringify({ type: 'queued', id, file: await queueAnswer(id, body) }));
+  } else if (mode === 'desk') {
+    if (!process.env.ORCA_TERMINAL_HANDLE) {
+      console.error('desk must run inside an Orca terminal (ORCA_TERMINAL_HANDLE is not set): Orca only accepts replies sent from one.');
+      process.exit(2);
+    }
+    const tick = Math.min(ms, 10000);
+    let last = 0;
+    console.error(`orca-watch desk on ${process.env.ORCA_TERMINAL_HANDLE}: answers every ${tick / 1000}s, checks every ${ms / 1000}s`);
+    for (;;) {
+      try { for (const r of await deliverAnswers()) await deliver(r); } catch (e) { stamp(e); }
+      if (Date.now() - last >= ms) {
+        last = Date.now();
+        if (v.exec || v.webhook) {
+          try { for (const q of await newQuestions({ environment: v.environment, kinds, subject: v.subject, statePath: join(stateDir(), 'questions-desk.json') })) await deliver(q); } catch (e) { stamp(e); }
+          try { for (const ev of (await checkOnce(checkArgs)).events) await deliver(ev); } catch (e) { stamp(e); }
+        }
+      }
+      await sleep(tick);
+    }
+  } else {
+    for (;;) {
+      try {
+        const { events } = await checkOnce(checkArgs);
+        for (const ev of events) await deliver(ev);
+      } catch (e) {
+        stamp(e);
+      }
+      await sleep(ms);
+    }
   }
+} catch (e) {
+  console.error(e.message);
+  process.exit(1);
 }

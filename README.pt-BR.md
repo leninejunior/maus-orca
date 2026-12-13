@@ -1,0 +1,124 @@
+<p align="center">
+  <img src="assets/hero.svg" alt="orca-watch: seus agentes do Orca perguntam, você responde de onde estiver" width="100%">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <b>Português</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-2DD4BF" alt="MIT">
+  <img src="https://img.shields.io/badge/node-%E2%89%A520-38BDF8" alt="Node 20+">
+  <img src="https://img.shields.io/badge/depend%C3%AAncias-0-F59E0B" alt="zero dependências">
+  <img src="https://img.shields.io/badge/funciona%20com-Orca-7DD3FC" alt="funciona com o Orca">
+</p>
+
+# orca-watch
+
+**Toque uma frota de agentes de código no [Orca](https://github.com/stablyai/orca) sem ficar de babá de terminal.**
+O `orca-watch` avisa quando um agente termina, trava ou tem uma pergunta, e leva a sua resposta de volta
+para o agente que perguntou. Funciona pelo celular, pelo chat da equipe, por um bot ou por webhook.
+
+- 🛎️ **A pergunta chega até você.** Os agentes perguntam pelo próprio Orca e você vê onde estiver.
+- ↩️ **A resposta volta.** `orca-watch answer <id> "pode subir"` e o agente que esperava acorda com ela.
+- 👀 **Agente travado não passa batido.** Concluído, travado, esperando ou fechado: uma linha JSON por mudança, silêncio no resto.
+- 🖥️ **Local ou VPS.** Agentes em servidores SSH aparecem no seu Orca local. Um só vigia cobre todos.
+- 🪶 **Zero dependências.** Um script Node pequeno em cima da CLI `orca`. Barato para rodar todo minuto.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+  A[🤖 Agentes no Orca<br/>local ou SSH] -- "orchestration send<br/>[owner] question" --> I[(caixa do Orca)]
+  I -- "orca-watch questions" --> C[📱 Você: chat, bot,<br/>webhook, celular]
+  C -- "orca-watch answer" --> Q[[fila de respostas]]
+  Q --> D[🛎️ Terminal mesa<br/>orca-watch desk]
+  D -- "orchestration reply" --> A
+```
+
+O Orca só aceita resposta enviada de dentro de um terminal dele. Por isso existe a **mesa**: um laço
+pequeno num terminal do Orca que entrega as respostas que você enfileira de qualquer outro lugar da máquina.
+Ler perguntas e estados funciona de fora do Orca, então o seu bot ou script não precisa de nada especial.
+
+## Instalar
+
+```sh
+npm install -g github:leninejunior/orca-watch
+```
+
+Precisa do Node 20+ e da CLI `orca` no `PATH`, com o Orca aberto.
+
+## Começo rápido
+
+**1. Abra a mesa.** Rode num terminal do Orca (qualquer workspace) e deixe aberto:
+
+```sh
+orca-watch desk
+```
+
+**2. Diga aos agentes como falar com você.** Cole o [`docs/AGENTS-snippet.md`](docs/AGENTS-snippet.md) no
+`AGENTS.md` / `CLAUDE.md` do projeto. Ele manda perguntar assim:
+
+```sh
+orca orchestration send --to run:<seu run> --type question \
+  --subject "[owner] Subo a correção hoje ou espero?" --body "Opções: subir / esperar. Recomendo subir."
+```
+
+**3. Leia e responda** por um script, um cron ou o seu bot de chat:
+
+```sh
+orca-watch questions --subject '^\[owner\]'
+# {"type":"question","id":"msg_d3ae…","run":"run_df37…","subject":"[owner] Subo a correção hoje ou espero?", …}
+
+orca-watch answer msg_d3ae… "subir"
+```
+
+A mesa entrega em uns 10 segundos e o agente segue.
+
+**4. (Opcional) Vigie o estado dos agentes:**
+
+```sh
+orca-watch once                                  # uma checagem, só imprime mudanças
+orca-watch watch --webhook https://exemplo.com/hooks/orca
+orca-watch watch --exec 'say "um agente precisa de você"' --types blocked,waiting
+```
+
+## Comandos
+
+| comando | o que faz |
+|---|---|
+| `orca-watch questions [--all] [--subject <regex>] [--kinds …]` | mostra perguntas ainda sem resposta, cada uma uma vez (`--all` repete) |
+| `orca-watch answer <msg_id> <texto…>` | enfileira a sua resposta (`--body-file <arquivo\|->` para texto longo) |
+| `orca-watch desk` | roda **dentro** de um terminal do Orca e entrega as respostas da fila. Com `--exec`/`--webhook` também empurra perguntas novas e mudanças dos agentes |
+| `orca-watch once` | confere o estado dos agentes uma vez, uma linha JSON por mudança |
+| `orca-watch watch` | o mesmo a cada `--interval` segundos, com entrega por `--exec`/`--webhook` |
+
+Opções comuns: `--types`, `--ignore <regex>`, `--environment <servidor pareado>`, `--state <arquivo>`,
+`--interval <s>`, `--exec <cmd>` (JSON do evento na entrada), `--webhook <url>` (POST em JSON).
+
+### Eventos dos agentes
+
+| tipo | significado |
+|---|---|
+| `done` | o agente terminou a rodada |
+| `blocked` / `waiting` | o agente precisa de uma pessoa |
+| `gone` | o terminal do agente fechou |
+| `started` / `working` | trabalho novo ou retomado (desligado por padrão) |
+
+A primeira checagem só grava a base. O estado fica em `~/.local/state/orca-watch/`, gravado de forma atômica com permissão 600.
+
+## Máquinas remotas
+
+O jeito mais simples é **um Orca local com os servidores cadastrados como hosts SSH**: os agentes rodam na
+VPS, o Orca espelha tudo no local e uma mesa só cobre tudo. Se precisar funcionar com o computador
+desligado, rode o Orca com `orca serve` no servidor e aponte o `orca-watch` para ele com `--environment`.
+
+## Segurança
+
+- O id da resposta é conferido (só `msg_…`), então uma resposta não consegue gravar fora da pasta dela.
+- Nada sai da máquina a não ser que você passe `--exec` ou `--webhook`.
+- Resposta que falhou fica em `answers/failed/` com o erro. Nada se perde calado.
+
+## Licença
+
+MIT © Lenine Júnior
