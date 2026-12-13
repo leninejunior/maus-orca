@@ -13,7 +13,7 @@ so a coordinator — a human, a script, or another AI agent — can react withou
 ## Install
 
 ```sh
-npm install -g github:<owner>/orca-watch   # or clone and `npm link`
+npm install -g github:leninejunior/orca-watch   # or clone and `npm link`
 ```
 
 Needs Node 20+ and the `orca` CLI on your `PATH` (Orca running).
