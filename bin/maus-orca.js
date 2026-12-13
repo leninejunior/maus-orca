@@ -5,18 +5,21 @@ import { checkOnce } from '../src/run.js';
 import { DEFAULT_NOTIFY } from '../src/core.js';
 import { newQuestions, queueAnswer, deliverAnswers, stateDir } from '../src/desk.js';
 import { join } from 'node:path';
+import { initProject } from '../src/init.js';
 
-const HELP = `orca-watch — tell something when Orca agents finish, get stuck or need a person
+const HELP = `maus-orca — tell something when Orca agents finish, get stuck or need a person
 
 Usage:
-  orca-watch once  [options]   check once; print one JSON line per change, nothing if none
-  orca-watch watch [options]   check every --interval seconds, forever
+  maus-orca once  [options]   check once; print one JSON line per change, nothing if none
+  maus-orca watch [options]   check every --interval seconds, forever
 
-  orca-watch questions [--all] [--subject <regex>] [--kinds question,decision_gate,escalation]
+  maus-orca questions [--all] [--subject <regex>] [--kinds question,decision_gate,escalation]
                                         print questions nobody answered yet (new ones only)
-  orca-watch answer <msg_id> <text...>  queue your answer (or --body-file <path|->)
-  orca-watch desk [options]             run INSIDE an Orca terminal: delivers queued answers,
+  maus-orca answer <msg_id> <text...>  queue your answer (or --body-file <path|->)
+  maus-orca desk [options]             run INSIDE an Orca terminal: delivers queued answers,
                                         reports new questions and agent changes (--exec/--webhook)
+  maus-orca init [--file AGENTS.md]   in a project folder: add (or update) the block that tells its
+                                        agents to ask you with [owner]; idempotent
 
 Options:
   --types <list>        event types to report (default: ${DEFAULT_NOTIFY.join(',')})
@@ -24,7 +27,7 @@ Options:
   --ignore <regex>      skip agents whose title matches (case-insensitive)
   --environment <name>  a paired remote Orca server (passed to the orca CLI)
   --state <file>        where the last snapshot is kept
-                        (default: ~/.local/state/orca-watch/<environment>.json)
+                        (default: ~/.local/state/maus-orca/<environment>.json)
   --interval <seconds>  watch mode only (default: 30)
   --exec <command>      watch mode: run this shell command per event, event JSON on stdin
   --webhook <url>       watch mode: POST each event as JSON
@@ -49,6 +52,7 @@ try {
       kinds: { type: 'string' },
       subject: { type: 'string' },
       'body-file': { type: 'string' },
+      file: { type: 'string', multiple: true },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -59,7 +63,7 @@ try {
 
 const { values: v, positionals } = opts;
 const mode = positionals[0];
-if (v.help || !['once', 'watch', 'questions', 'answer', 'desk'].includes(mode)) {
+if (v.help || !['once', 'watch', 'questions', 'answer', 'desk', 'init'].includes(mode)) {
   console[v.help ? 'log' : 'error'](HELP);
   process.exit(v.help ? 0 : 2);
 }
@@ -117,10 +121,12 @@ try {
     const id = positionals[1];
     const body = await readBody();
     if (!id || !body.trim()) {
-      console.error('usage: orca-watch answer <msg_id> <text...>');
+      console.error('usage: maus-orca answer <msg_id> <text...>');
       process.exit(2);
     }
     console.log(JSON.stringify({ type: 'queued', id, file: await queueAnswer(id, body) }));
+  } else if (mode === 'init') {
+    for (const r of await initProject({ dir: positionals[1] || process.cwd(), files: v.file })) console.log(JSON.stringify(r));
   } else if (mode === 'desk') {
     if (!process.env.ORCA_TERMINAL_HANDLE) {
       console.error('desk must run inside an Orca terminal (ORCA_TERMINAL_HANDLE is not set): Orca only accepts replies sent from one.');
@@ -128,7 +134,7 @@ try {
     }
     const tick = Math.min(ms, 10000);
     let last = 0;
-    console.error(`orca-watch desk on ${process.env.ORCA_TERMINAL_HANDLE}: answers every ${tick / 1000}s, checks every ${ms / 1000}s`);
+    console.error(`maus-orca desk on ${process.env.ORCA_TERMINAL_HANDLE}: answers every ${tick / 1000}s, checks every ${ms / 1000}s`);
     for (;;) {
       try { for (const r of await deliverAnswers()) await deliver(r); } catch (e) { stamp(e); }
       if (Date.now() - last >= ms) {

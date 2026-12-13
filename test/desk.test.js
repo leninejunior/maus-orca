@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pendingQuestions, isMessageId, queueAnswer } from '../src/desk.js';
 
-const bin = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'orca-watch.js');
+const bin = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'maus-orca.js');
 
 const q = (id, extra = {}) => ({ id, type: 'question', run_id: 'run_1', from_handle: 'term_a', subject: `s-${id}`, body: 'b', created_at: `2026-01-01T00:00:0${id.slice(-1)}Z`, ...extra });
 
@@ -73,7 +73,7 @@ test('answer is queued, desk refuses outside an Orca terminal', () => {
   delete env.ORCA_TERMINAL_HANDLE;
   const out = JSON.parse(execFileSync(process.execPath, [bin, 'answer', 'msg_1', 'sim,', 'pode'], { env, encoding: 'utf8' }));
   assert.equal(out.type, 'queued');
-  assert.equal(JSON.parse(readFileSync(join(dir, 'orca-watch', 'answers', 'msg_1.json'), 'utf8')).body, 'sim, pode');
+  assert.equal(JSON.parse(readFileSync(join(dir, 'maus-orca', 'answers', 'msg_1.json'), 'utf8')).body, 'sim, pode');
   assert.throws(() => execFileSync(process.execPath, [bin, 'desk'], { env, stdio: 'pipe' }), (e) => e.status === 2);
 });
 
@@ -101,4 +101,23 @@ test('pendingQuestions: kinds narrows to owner escalations', () => {
 test('pendingQuestions: subject regex picks owner questions', () => {
   const out = pendingQuestions([q('msg_1', { subject: '[owner] ship?' }), q('msg_2', { subject: 'agent chat' })], [], undefined, '^\\[owner\\]');
   assert.deepEqual(out.map((x) => x.id), ['msg_1']);
+});
+
+test('stateDir moves the old orca-watch folder to maus-orca once', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, existsSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { stateDir } = await import('../src/desk.js');
+  const base = mkdtempSync(join(tmpdir(), 'maus-orca-state-'));
+  mkdirSync(join(base, 'orca-watch'));
+  writeFileSync(join(base, 'orca-watch', 'questions-maus.json'), '{"seen":["msg_a"]}');
+  const old = process.env.XDG_STATE_HOME;
+  process.env.XDG_STATE_HOME = base;
+  try {
+    assert.equal(stateDir(), join(base, 'maus-orca'));
+    assert.ok(existsSync(join(base, 'maus-orca', 'questions-maus.json')));
+    assert.ok(!existsSync(join(base, 'orca-watch')));
+  } finally {
+    if (old === undefined) delete process.env.XDG_STATE_HOME; else process.env.XDG_STATE_HOME = old;
+  }
 });

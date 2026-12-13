@@ -7,10 +7,10 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const bin = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'orca-watch.js');
+const bin = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'maus-orca.js');
 
 function setup() {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-watch-'));
+  const dir = mkdtempSync(join(tmpdir(), 'maus-orca-'));
   const fixture = join(dir, 'agents.json');
   const fake = join(dir, 'orca');
   writeFileSync(fake, `#!/bin/sh\ncat "${fixture}"\n`);
@@ -41,7 +41,7 @@ test('once: baseline, then one line per change, then silence', () => {
 });
 
 test('once: a failing orca exits 1 and keeps state untouched', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-watch-'));
+  const dir = mkdtempSync(join(tmpdir(), 'maus-orca-'));
   const fake = join(dir, 'orca');
   writeFileSync(fake, '#!/bin/sh\necho boom >&2\nexit 3\n');
   chmodSync(fake, 0o755);

@@ -3,10 +3,10 @@ import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { diff, extractAgents, filterEvents } from './core.js';
+import { stateDir } from './desk.js';
 
 export function defaultStatePath(environment) {
-  const base = process.env.XDG_STATE_HOME || join(homedir(), '.local', 'state');
-  return join(base, 'orca-watch', `${environment || 'local'}.json`);
+  return join(stateDir(), `${environment || 'local'}.json`);
 }
 
 export function listAgents({ orcaBin = process.env.ORCA_BIN || 'orca', environment = null, timeoutMs = 30000 } = {}) {

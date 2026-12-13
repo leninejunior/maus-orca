@@ -3,13 +3,19 @@ import { execFile } from 'node:child_process';
 import { readFile, writeFile, mkdir, rename, readdir, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
+import { existsSync, renameSync } from 'node:fs';
 
 export const QUESTION_TYPES = ['question', 'decision_gate', 'escalation'];
 const ID_RE = /^msg_[A-Za-z0-9]+$/;
 
 export function stateDir() {
   const base = process.env.XDG_STATE_HOME || join(homedir(), '.local', 'state');
-  return join(base, 'orca-watch');
+  const dir = join(base, 'maus-orca');
+  const legacy = join(base, 'orca-watch'); // name before 0.3.0
+  if (!existsSync(dir) && existsSync(legacy)) {
+    try { renameSync(legacy, dir); } catch { return legacy; }
+  }
+  return dir;
 }
 
 export function isMessageId(id) {

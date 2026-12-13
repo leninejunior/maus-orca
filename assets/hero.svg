@@ -40,7 +40,7 @@
       <circle cx="22" cy="22" r="4.5" fill="#2DD4BF"/>
       <text x="58" y="30" font-size="20" font-weight="600" fill="#7DD3FC" letter-spacing="3">OPEN SOURCE · MIT</text>
     </g>
-    <text x="0" y="262" font-size="92" font-weight="800" fill="url(#title)" letter-spacing="-2">orca-watch</text>
+    <text x="0" y="262" font-size="92" font-weight="800" fill="url(#title)" letter-spacing="-2">maus-orca</text>
     <text x="2" y="322" font-size="30" font-weight="600" fill="#E2E8F0">Your Orca agents ask.</text>
     <text x="2" y="362" font-size="30" font-weight="600" fill="#E2E8F0">You answer from anywhere.</text>
     <text x="2" y="410" font-size="21" fill="#94A3B8">Seus agentes do Orca perguntam.</text>

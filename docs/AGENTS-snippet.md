@@ -1,4 +1,4 @@
-# Paste this into your project's AGENTS.md / CLAUDE.md
+# Paste this into your project's AGENTS.md / CLAUDE.md (or run `maus-orca init` in the project folder)
 
 ## When you need the owner
 
