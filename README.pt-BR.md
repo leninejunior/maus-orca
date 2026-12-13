@@ -49,7 +49,7 @@ Ler perguntas e estados funciona de fora do Orca, então o seu bot ou script nã
 Na mão:
 
 ```sh
-npm install -g github:leninejunior/maus-orca
+npm install -g maus-orca
 ```
 
 Precisa do Node 20+ e da CLI `orca` no `PATH`, com o Orca aberto.
@@ -118,7 +118,7 @@ A primeira checagem só grava a base. O estado fica em `~/.local/state/maus-orca
 ## Atualizar
 
 ```sh
-npm install -g github:leninejunior/maus-orca   # depois reinicie o terminal da Mesa
+npm update -g maus-orca      # depois reinicie o terminal da Mesa
 maus-orca doctor             # tudo deve dizer "ok":true
 ```
 

@@ -49,7 +49,7 @@ Reading questions and agent states works from outside Orca, so your bot or scrip
 By hand:
 
 ```sh
-npm install -g github:leninejunior/maus-orca
+npm install -g maus-orca
 ```
 
 Needs Node 20+ and the `orca` CLI on your `PATH`, with Orca running.
@@ -118,7 +118,7 @@ The first check only records a baseline. State lives in `~/.local/state/maus-orc
 ## Updating
 
 ```sh
-npm install -g github:leninejunior/maus-orca   # then restart the desk terminal
+npm update -g maus-orca      # then restart the desk terminal
 maus-orca doctor             # everything should say "ok":true
 ```
 

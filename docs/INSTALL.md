@@ -7,7 +7,7 @@ Follow these steps in order and report each one. Do not skip the checks.
    If either fails, stop and tell the person what is missing.
 2. **Install the command** on the machine where Orca runs:
    ```sh
-   npm install -g github:leninejunior/maus-orca
+   npm install -g maus-orca
    maus-orca --help
    ```
 3. **Teach the projects' agents to ask the owner.** Ask the person which project folders to set up
