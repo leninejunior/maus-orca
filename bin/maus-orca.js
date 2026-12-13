@@ -108,14 +108,14 @@ async function deliver(ev) {
   }
 }
 
-async function readBody() {
+async function readBody(from = 2) {
   if (v['body-file'] === '-') {
     let s = '';
     for await (const c of process.stdin) s += c;
     return s;
   }
   if (v['body-file']) return (await import('node:fs/promises')).readFile(v['body-file'], 'utf8');
-  return positionals.slice(2).join(' ');
+  return positionals.slice(from).join(' ');
 }
 
 const kinds = v.kinds ? v.kinds.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
@@ -138,7 +138,7 @@ try {
     }
     console.log(JSON.stringify({ type: 'queued', id, file: await queueAnswer(id, body) }));
   } else if (mode === 'send') {
-    const body = await readBody();
+    const body = await readBody(1);
     if (!v.to || !body.trim()) {
       console.error('usage: maus-orca send --to <address> <text...>');
       process.exit(2);

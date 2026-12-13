@@ -90,3 +90,17 @@ test('newReplies shows a reply once, --all again', async () => {
   assert.deepEqual(await newReplies(opts), []);
   assert.equal((await newReplies({ ...opts, all: true })).length, 1);
 });
+
+test('cli send: the words after the address become the message', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const { dirname } = await import('node:path');
+  const bin = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'maus-orca.js');
+  const home = mkdtempSync(join(tmpdir(), 'mo-'));
+  const out = execFileSync(process.execPath, [bin, 'send', '--to', 'run:run_1', 'segura', 'o', 'deploy'], { env: { ...process.env, XDG_STATE_HOME: home } }).toString();
+  const q = JSON.parse(out);
+  assert.equal(q.type, 'queued_message');
+  const rec = JSON.parse(readFileSync(q.file, 'utf8'));
+  assert.equal(rec.body, 'segura o deploy');
+  assert.equal(rec.to, 'run:run_1');
+});
