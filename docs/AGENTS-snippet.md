@@ -15,6 +15,8 @@ You work inside Orca. When a decision, approval or piece of information can only
 
    A dispatched worker asks its coordinator (`orca orchestration ask`); the coordinator passes owner
    questions on in the format above.
+   If you coordinate and receive an `[owner]` question, do not answer it yourself: the owner answers.
+   Technical questions without `[owner]` stay with the coordinator, as before.
 3. End your turn or keep doing work that does not depend on the answer. Orca wakes you with the reply.
    If you must block, `orca orchestration check --wait` returns when it arrives.
 4. Treat the reply as the owner's literal decision. Do not reinterpret it.
@@ -30,6 +32,8 @@ Você trabalha dentro do Orca. Quando uma decisão, aprovação ou informação 
 1. Confira antes este arquivo e a issue. Não pergunte de novo o que já foi respondido.
 2. Faça UMA pergunta por vez, pelo Orca, com o assunto começando por `[owner]` (comando acima),
    as opções e a sua recomendação. Worker despachado pergunta ao coordenador, que repassa nesse formato.
+   Coordenador que recebe pergunta `[owner]` não responde: quem responde é o dono. Pergunta técnica,
+   sem `[owner]`, continua com o coordenador.
 3. Encerre a rodada ou siga com o que não depende da resposta. O Orca te acorda com ela.
 4. Trate a resposta como decisão literal do dono.
 
