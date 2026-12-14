@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The desk no longer crashes when Orca refuses a message before reading it (EPIPE); the refusal lands in `outbox/failed` as intended.
+- The project snippet tells a coordinator to pass `[owner]` questions on instead of answering them.
+
 ## 0.6.0
 
 - `--repo <project>` on `once`, `watch`, `questions` and `replies`: one Orca project only, so each project can have its own bot or channel.

@@ -61,6 +61,8 @@ export function orca(args, { orcaBin = process.env.ORCA_BIN || 'orca', input, ti
         reject(new Error(`could not read orca output: ${e.message}`));
       }
     });
+    // orca may exit before reading its input; the exit error above is what counts, not EPIPE
+    p.stdin.on('error', () => {});
     if (input !== undefined) p.stdin.end(input);
   });
 }
