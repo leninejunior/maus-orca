@@ -1,6 +1,6 @@
 {
   "name": "maus-orca",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Your Orca agents ask, you answer from anywhere: questions, answers and agent status for Orca, over any chat or webhook.",
   "type": "module",
   "bin": { "maus-orca": "bin/maus-orca.js", "orca-watch": "bin/maus-orca.js" },

@@ -18,6 +18,10 @@ export function stateDir() {
   return dir;
 }
 
+export function slug(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
+}
+
 export function isMessageId(id) {
   return typeof id === 'string' && ID_RE.test(id);
 }
@@ -85,11 +89,12 @@ export async function writeJson(path, data) {
 }
 
 /** New questions since the last call (all pending ones with all=true). Remembers what it showed. */
-export async function newQuestions({ orcaBin, environment, statePath, all = false, kinds, subject } = {}) {
-  const path = statePath || join(stateDir(), `questions-${environment || 'local'}.json`);
+export async function newQuestions({ orcaBin, environment, statePath, all = false, kinds, subject, repo } = {}) {
+  const { withProjects } = await import('./projects.js');
+  const path = statePath || join(stateDir(), `questions-${environment || 'local'}${repo ? '-' + slug(repo) : ''}.json`);
   const state = await readJson(path, { seen: [] });
   const messages = await listInbox({ orcaBin, environment });
-  const found = pendingQuestions(messages, all ? [] : state.seen, kinds?.length ? kinds : QUESTION_TYPES, subject);
+  const found = await withProjects(pendingQuestions(messages, all ? [] : state.seen, kinds?.length ? kinds : QUESTION_TYPES, subject), { orcaBin, environment, repo, messages });
   const live = new Set(messages.map((m) => m.id));
   // keep the seen list short: forget ids that left the inbox window
   const seen = [...new Set([...state.seen.filter((id) => live.has(id)), ...found.map((q) => q.id)])];

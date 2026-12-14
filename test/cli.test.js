@@ -60,3 +60,18 @@ test('bad usage exits 2', () => {
     (e) => e.status === 2,
   );
 });
+
+test('once --repo: only changes in that project', () => {
+  const { set, run } = setup();
+  set([
+    { orcaSessionId: 's1', state: 'working', title: 'a', repo: 'CRM IMOBGOO' },
+    { orcaSessionId: 's2', state: 'working', title: 'b', repo: 'Parx' },
+  ]);
+  run('--repo', 'crm imobgoo');
+  set([
+    { orcaSessionId: 's1', state: 'done', title: 'a', repo: 'CRM IMOBGOO' },
+    { orcaSessionId: 's2', state: 'done', title: 'b', repo: 'Parx' },
+  ]);
+  const lines = run('--repo', 'crm imobgoo').trim().split('\n');
+  assert.deepEqual(lines.map((l) => JSON.parse(l).title), ['a']);
+});

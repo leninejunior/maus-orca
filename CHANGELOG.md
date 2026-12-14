@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- `--repo <project>` on `once`, `watch`, `questions` and `replies`: one Orca project only, so each project can have its own bot or channel.
+- Questions and replies carry `"project"`. Orca's messages name only the sender, so maus-orca finds the project from the sender's terminal or agent session, or from the other messages in the same run. When none of these says, `project` is `null` and a `--repo` filter leaves the message out.
+- With `--repo`, the default seen-state file is per project, so two filters never hide each other's messages.
+
 ## 0.5.0
 
 - `maus-orca send --to <address> <text>`: the owner can start a conversation with any run, dispatch, Orca bot, terminal or group. The desk sends it; failed sends stay in `outbox/failed`.

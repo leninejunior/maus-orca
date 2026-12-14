@@ -102,6 +102,7 @@ maus-orca watch --exec 'say "um agente precisa de você"' --types blocked,waitin
 | `maus-orca answer <msg_id> <texto…>` | enfileira a sua resposta (`--body-file <arquivo\|->` para texto longo) |
 | `maus-orca send --to <endereço> <texto…>` | põe na fila uma mensagem que você começa: `run:<id>`, `dispatch:<id>`, `bot:<nome>`, `term_<handle>` ou `@grupo`. Opções: `--subject`, `--type status\|handoff\|question\|escalation\|decision_gate` (padrão `status`, `handoff` para bots), `--priority normal\|high\|urgent`, `--thread <msg_id>` para continuar uma conversa, `--body-file` |
 | `maus-orca replies [--all]` | mostra as respostas novas ao que você mandou, uma vez cada |
+| `--repo <projeto>` | em `once`, `watch`, `questions` e `replies`: só aquele projeto do Orca (o nome que o Orca mostra). Toda pergunta e resposta também traz `"project"`, descoberto pelo terminal ou sessão de quem mandou, ou pelo run; `null` quando o Orca já não sabe |
 | `maus-orca doctor` | confere o Orca, a Mesa, respostas e mensagens que falharam; sai com 1 se algo estiver errado (rode todo dia) |
 | `maus-orca init [pasta]` | põe (ou atualiza) no `AGENTS.md`/`CLAUDE.md` do projeto o bloco que ensina os agentes a perguntar com `[owner]` |
 | `maus-orca desk` | roda **dentro** de um terminal do Orca e entrega as respostas e mensagens da fila. Com `--exec`/`--webhook` também empurra perguntas novas e mudanças dos agentes |

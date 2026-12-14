@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { diff, extractAgents, filterEvents } from './core.js';
+import { sameProject } from './projects.js';
 import { stateDir } from './desk.js';
 
 export function defaultStatePath(environment) {
@@ -41,11 +42,13 @@ async function writeState(path, snapshot) {
 }
 
 /** One check: read the last snapshot, list agents, save the new snapshot, return filtered events. */
-export async function checkOnce({ statePath, environment, types, ignore, orcaBin } = {}) {
+export async function checkOnce({ statePath, environment, types, ignore, orcaBin, repo } = {}) {
   const path = statePath || defaultStatePath(environment);
   const previous = await readState(path);
   const agents = await listAgents({ orcaBin, environment });
   const { events, snapshot } = diff(previous, agents);
   await writeState(path, snapshot);
-  return { baseline: previous === null, events: filterEvents(events, { types, ignore }), agents: agents.length };
+  let out = filterEvents(events, { types, ignore });
+  if (repo) out = out.filter((e) => sameProject(e.repo, repo));
+  return { baseline: previous === null, events: out, agents: agents.length };
 }

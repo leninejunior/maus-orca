@@ -15,7 +15,7 @@ Usage:
   maus-orca once  [options]   check once; print one JSON line per change, nothing if none
   maus-orca watch [options]   check every --interval seconds, forever
 
-  maus-orca questions [--all] [--subject <regex>] [--kinds question,decision_gate,escalation]
+  maus-orca questions [--all] [--subject <regex>] [--kinds question,decision_gate,escalation] [--repo <project>]
                                         print questions nobody answered yet (new ones only)
   maus-orca answer <msg_id> <text...>  queue your answer (or --body-file <path|->)
   maus-orca desk [options]             run INSIDE an Orca terminal: delivers queued answers,
@@ -24,12 +24,13 @@ Usage:
                                         term_<handle> or @group; the desk sends it
                                         [--subject] [--type status|handoff|question|escalation|decision_gate]
                                         [--priority normal|high|urgent] [--thread <msg_id>] [--body-file]
-  maus-orca replies [--all]            print new replies to messages you sent
+  maus-orca replies [--all] [--repo <project>]  print new replies to messages you sent
   maus-orca doctor                     check Orca, the desk and failed answers; exit 1 if something is wrong
   maus-orca init [--file AGENTS.md]   in a project folder: add (or update) the block that tells its
                                         agents to ask you with [owner]; idempotent
 
 Options:
+  --repo <project>      only this Orca project (its name as Orca shows it); each line carries "project"
   --types <list>        event types to report (default: ${DEFAULT_NOTIFY.join(',')})
                         all: started,working,blocked,waiting,done,gone
   --ignore <regex>      skip agents whose title matches (case-insensitive)
@@ -65,6 +66,7 @@ try {
       type: { type: 'string' },
       priority: { type: 'string' },
       thread: { type: 'string' },
+      repo: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -85,6 +87,7 @@ const checkArgs = {
   environment: v.environment,
   types: v.types ? v.types.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
   ignore: v.ignore,
+  repo: v.repo,
 };
 
 async function deliver(ev) {
@@ -128,7 +131,7 @@ try {
     const { events } = await checkOnce(checkArgs);
     for (const ev of events) console.log(JSON.stringify(ev));
   } else if (mode === 'questions') {
-    for (const q of await newQuestions({ environment: v.environment, all: v.all, kinds, subject: v.subject, statePath: v.state })) console.log(JSON.stringify(q));
+    for (const q of await newQuestions({ environment: v.environment, all: v.all, kinds, subject: v.subject, statePath: v.state, repo: v.repo })) console.log(JSON.stringify(q));
   } else if (mode === 'answer') {
     const id = positionals[1];
     const body = await readBody();
@@ -146,7 +149,7 @@ try {
     const q = await queueMessage({ to: v.to, body, subject: v.subject, type: v.type, priority: v.priority, threadId: v.thread });
     console.log(JSON.stringify({ type: 'queued_message', ...q }));
   } else if (mode === 'replies') {
-    for (const r of await newReplies({ environment: v.environment, all: v.all })) console.log(JSON.stringify(r));
+    for (const r of await newReplies({ environment: v.environment, all: v.all, repo: v.repo, statePath: v.state })) console.log(JSON.stringify(r));
   } else if (mode === 'doctor') {
     const res = await runDoctor({ environment: v.environment });
     for (const r of res) console.log(JSON.stringify(r));

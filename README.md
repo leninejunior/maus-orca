@@ -102,6 +102,7 @@ maus-orca watch --exec 'say "an agent needs you"' --types blocked,waiting
 | `maus-orca answer <msg_id> <text…>` | queues your answer (`--body-file <path\|->` for long text) |
 | `maus-orca send --to <address> <text…>` | queues a message you start: `run:<id>`, `dispatch:<id>`, `bot:<name>`, `term_<handle>` or `@group`. Options: `--subject`, `--type status\|handoff\|question\|escalation\|decision_gate` (default `status`, `handoff` for bots), `--priority normal\|high\|urgent`, `--thread <msg_id>` to continue a conversation, `--body-file` |
 | `maus-orca replies [--all]` | prints new replies to messages you sent, each one once |
+| `--repo <project>` | on `once`, `watch`, `questions` and `replies`: only that Orca project (the name Orca shows). Every question and reply also carries `"project"`, found from the sender's terminal or session, or its run; `null` when Orca no longer knows |
 | `maus-orca doctor` | checks Orca, the desk, failed answers and failed messages; exit 1 when something is wrong (run it daily) |
 | `maus-orca init [dir]` | adds (or updates) the block in the project's `AGENTS.md`/`CLAUDE.md` that tells agents to ask you with `[owner]` |
 | `maus-orca desk` | runs **inside** an Orca terminal; delivers queued answers and messages. With `--exec`/`--webhook` it also pushes new questions and agent changes |

@@ -2,7 +2,8 @@
 import { readdir, mkdir, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { orca, stateDir, listInbox, readJson, writeJson } from './desk.js';
+import { orca, stateDir, listInbox, readJson, writeJson, slug } from './desk.js';
+import { withProjects } from './projects.js';
 
 const ADDRESS_RE = /^(run:|dispatch:|bot:|term_|orca_session_id:|@)[^\s]+$/;
 export const SEND_TYPES = ['status', 'handoff', 'question', 'escalation', 'decision_gate'];
@@ -78,7 +79,7 @@ export function pickReplies(messages, sentIds, seen = []) {
 }
 
 /** New replies to the owner's messages since the last call. */
-export async function newReplies({ orcaBin, environment, statePath, dir, all = false } = {}) {
+export async function newReplies({ orcaBin, environment, statePath, dir, all = false, repo } = {}) {
   const d = dir || join(stateDir(), 'outbox', 'sent');
   let sentIds = [];
   try {
@@ -90,10 +91,10 @@ export async function newReplies({ orcaBin, environment, statePath, dir, all = f
     if (e.code !== 'ENOENT') throw e;
   }
   if (!sentIds.length) return [];
-  const path = statePath || join(stateDir(), `replies-${environment || 'local'}.json`);
+  const path = statePath || join(stateDir(), `replies-${environment || 'local'}${repo ? '-' + slug(repo) : ''}.json`);
   const state = await readJson(path, { seen: [] });
   const messages = await listInbox({ orcaBin, environment });
-  const found = pickReplies(messages, sentIds, all ? [] : state.seen);
+  const found = await withProjects(pickReplies(messages, sentIds, all ? [] : state.seen), { orcaBin, environment, repo, messages });
   const live = new Set(messages.map((m) => m.id));
   await writeJson(path, { seen: [...new Set([...state.seen.filter((id) => live.has(id)), ...found.map((r) => r.id)])] });
   return found;

@@ -42,5 +42,7 @@ Follow these steps in order and report each one. Do not skip the checks.
    For the other direction, when the owner wants to tell an agent something, the bot runs
    `maus-orca send --to run:<id> "<text>"` (or `bot:<name>`, `dispatch:<id>`, `@group`), and polls
    `maus-orca replies` to show what comes back. Use `--thread <msg_id>` to keep one conversation going.
+   One bot or channel per project: add `--repo "<project name as Orca shows it>"` to `questions`,
+   `replies` and `watch`, and give each its own `--state` file.
 
 Never put secrets, passwords or customer data in questions or answers.
